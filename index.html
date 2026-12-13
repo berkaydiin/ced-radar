@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÇED Radar</title>
+<meta name="description" content="Every environmental impact (ÇED) notice in Türkiye, on a map, with the hearing dates and court deadlines that the official portal hides.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f3ec; --ink:#17181a; --muted:#5f6167; --rule:#d9d4c7; --card:#fffdf8;
+  --red:#b3261e; --red-soft:#f4dcd8; --amber:#9a6200; --amber-soft:#f6e7c8; --green:#2f6b4f;
+}
+@media (prefers-color-scheme: dark){
+  :root{--paper:#141414;--ink:#ece8df;--muted:#a19d94;--rule:#333;--card:#1c1c1c;--red:#ff6b5e;--red-soft:#3a1d1a;--amber:#e9b34d;--amber-soft:#3a2e15;--green:#7cc8a1}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.masthead{border-bottom:3px double var(--ink);padding:18px 0 10px}
+.mast-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.logo{font:700 28px/1 "Source Serif 4",Georgia,serif;letter-spacing:-.5px}
+.logo span{color:var(--red)}
+.dateline{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+.hero{padding:34px 0 22px;border-bottom:1px solid var(--rule)}
+.kicker{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--red)}
+h1{font:700 clamp(30px,5vw,52px)/1.05 "Source Serif 4",Georgia,serif;margin:8px 0 14px;letter-spacing:-1px;max-width:900px}
+.lede{font-size:18px;max-width:760px;color:var(--ink);margin:0}
+.lede em{font-style:normal;background:var(--red-soft);padding:0 3px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--rule)}
+.stat{padding:16px 16px 14px 0}
+.stat+.stat{border-left:1px solid var(--rule);padding-left:16px}
+.stat b{display:block;font:700 32px/1 "Source Serif 4",Georgia,serif}
+.stat span{font-size:13px;color:var(--muted)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;padding:16px 0;align-items:center}
+select,input[type=search]{font:inherit;padding:8px 10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:4px}
+input[type=search]{flex:1;min-width:200px}
+.btn{font:600 13px Inter,sans-serif;padding:8px 12px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:4px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;padding-bottom:26px}
+#map{height:520px;border:1px solid var(--rule);border-radius:4px;background:var(--card)}
+.col h2,.section h2{font:700 20px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 4px}
+.col .sub,.section .sub{font-size:13px;color:var(--muted);margin:0 0 10px}
+.list{max-height:520px;overflow:auto;border-top:1px solid var(--ink)}
+.item{padding:11px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:64px 1fr;gap:10px}
+.when{font:700 13px/1.15 Inter,sans-serif;text-align:center;padding:6px 4px;border-radius:4px;align-self:start}
+.when small{display:block;font-weight:500;font-size:11px}
+.when.hear{background:var(--amber-soft);color:var(--amber)}
+.when.court{background:var(--red-soft);color:var(--red)}
+.when.new{background:transparent;border:1px solid var(--rule);color:var(--muted)}
+.item h3{font:600 14px/1.3 Inter,sans-serif;margin:0 0 3px}
+.meta{font-size:12.5px;color:var(--muted)}
+.meta a{color:var(--muted)}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.3px;padding:1px 6px;border-radius:3px;border:1px solid var(--rule);margin-right:4px}
+.section{padding:26px 0;border-top:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--ink);padding:6px 8px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:8px 8px 8px 0;vertical-align:top}
+.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.case{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:16px}
+.case h3{font:700 18px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 8px}
+.gap{font:700 28px/1 "Source Serif 4",Georgia,serif;color:var(--red)}
+.case ol{padding-left:18px;margin:8px 0 0;font-size:13.5px}
+.case .src{font-size:12px;color:var(--muted);margin-top:8px}
+footer{border-top:3px double var(--ink);padding:18px 0 40px;font-size:13px;color:var(--muted)}
+.empty{padding:16px 0;color:var(--muted)}
+.leaflet-popup-content{font:13px/1.4 Inter,sans-serif}
+@media (max-width:860px){.grid,.cases{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0;padding-left:0}#map{height:380px}}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap mast-row">
+  <div class="logo">ÇED <span>Radar</span></div>
+  <div class="dateline" id="dateline">Türkiye · environmental impact notices</div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="kicker">After the headlines</div>
+    <h1>The next Kaz Dağları is already on a government website. Nobody is reading it.</h1>
+    <p class="lede">Kaz Dağları, Cerattepe, Akbelen: Türkiye's biggest environmental fights reached the national news years after the approvals were signed. The headlines faded. The notices still go up on a government list with no alerts and no map, and the hearing date is buried in a paragraph of legal text. Since a March 2026 rule change, hearings are announced on official websites and local notice boards, with no newspaper ad required. <em>ÇED Radar turns that list into a map and pulls out the two dates a resident needs</em>: when the public hearing is, and how many days are left to challenge a decision in court.</p>
+  </section>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="filters">
+    <select id="fProv" aria-label="Province"><option value="">All provinces</option></select>
+    <select id="fDist" aria-label="District"><option value="">All districts</option></select>
+    <select id="fKind" aria-label="Notice type">
+      <option value="">All notice types</option>
+      <option value="hearing">Public hearings (HKT)</option>
+      <option value="started">New ÇED processes</option>
+      <option value="decision">Decisions</option>
+    </select>
+    <input type="search" id="fText" placeholder="Search project, company, sector…">
+    <a class="btn ghost" id="shareBtn" href="#">Copy link to this view</a>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <h2>Map</h2>
+      <p class="sub">Each dot is a notice, placed at the centre of its district. <span style="color:var(--amber)">●</span> hearing &nbsp;<span style="color:var(--red)">●</span> decision you can still challenge &nbsp;<span style="color:var(--muted)">●</span> other</p>
+      <div id="map"></div>
+    </div>
+    <div class="col">
+      <h2>Act now</h2>
+      <p class="sub">Hearings in the next 30 days, and decisions whose 30-day court window closes within 10 days.</p>
+      <div class="list" id="actList"></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2>Every notice in this view</h2>
+    <p class="sub" id="tableSub"></p>
+    <div style="overflow:auto"><table>
+      <thead><tr><th>Posted</th><th>Where</th><th>Project</th><th>Type</th><th>Key date</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <p><a href="#" class="btn ghost" id="moreBtn">Show 60 more</a></p>
+  </section>
+
+  <section class="section" id="casesSection">
+    <h2>What happened after the headlines</h2>
+    <p class="sub">In each case, the approval came long before the country noticed.</p>
+    <div class="cases" id="cases"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Data.</b> Collected from the Ministry of Environment's public e-ÇED announcement portal (<a href="https://eced-duyuru.csb.gov.tr/eced-prod/duyurular.xhtml">eced-duyuru.csb.gov.tr</a>) <span id="collected"></span>. District locations come from OpenStreetMap boundaries (ODbL).</p>
+  <p><b>Limits.</b> Points sit at the district centre, not the project site. Hearing dates are read from free text and can be missed. The portal does not publish hearing venues or times; call the provincial directorate listed in the notice. The 30-day court window (İYUK art. 20/A, the fast-track procedure for ÇED decisions) is counted from the posting date and is a guide, not legal advice; check with a lawyer or a bar association's environment commission.</p>
+  <p>Built in 24 hours for the Blind Spot Hackathon, December 2026. <a href="https://github.com/berkaydiin/ced-radar">Source code</a>.</p>
+</div></footer>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const DAY = 864e5;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const d = s => s ? new Date(s + 'T00:00:00') : null;
+const daysFrom = s => Math.round((d(s) - TODAY) / DAY);
+const fmt = s => d(s).toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+const title = s => (s||'').toLocaleLowerCase('tr').replace(/(^|\s|\()(\S)/g,(m,a,b)=>a+b.toLocaleUpperCase('tr'));
+
+let DATA = [], map, layer, SHOW = 60;
+
+function keyDate(r){
+  if (r.kind === 'hearing' && r.hearing_date) {
+    const n = daysFrom(r.hearing_date);
+    return {cls:'hear', top: fmt(r.hearing_date), sub: n >= 0 ? `hearing in ${n}d` : 'hearing held', sort: n, open: n >= 0};
+  }
+  if (r.kind === 'decision' && r.lawsuit_deadline) {
+    const n = daysFrom(r.lawsuit_deadline);
+    return {cls:'court', top: n >= 0 ? `${n} days` : 'closed', sub: n >= 0 ? 'left to challenge' : 'court window', sort: n, open: n >= 0};
+  }
+  return {cls:'new', top: fmt(r.date), sub: 'posted', sort: 999, open: false};
+}
+
+function filtered(){
+  const p = $('#fProv').value, di = $('#fDist').value, k = $('#fKind').value, t = $('#fText').value.trim().toLocaleLowerCase('tr');
+  return DATA.filter(r => (!p || r.province === p) && (!di || r.district === di) && (!k || r.kind === k) &&
+    (!t || [r.project, r.owner, r.sector, r.subsector, r.locality].join(' ').toLocaleLowerCase('tr').includes(t)));
+}
+
+function itemHTML(r){
+  const k = keyDate(r);
+  const where = `${title(r.district)}, ${title(r.province)}${r.locality ? ' · ' + esc(r.locality) : ''}`;
+  const links = [`<a href="https://eced-duyuru.csb.gov.tr/eced-prod/duyurular.xhtml" target="_blank" rel="noopener">notice</a>`];
+  if (r.file_url) links.push(`<a href="${esc(r.file_url)}" target="_blank" rel="noopener">project file</a>`);
+  if (r.kind === 'hearing' && r.hearing_date && k.open) links.push(`<a href="#" data-ics="${esc(r.id)}">add to calendar</a>`);
+  return `<div class="item"><div class="when ${k.cls}">${esc(k.top)}<small>${esc(k.sub)}</small></div>
+    <div><h3>${esc(r.project)}</h3><div class="meta">${where}<br><span class="tag">${esc(r.type)}</span>${esc(title(r.sector))} · ${esc(r.owner)}<br>${links.join(' · ')}</div></div></div>`;
+}
+
+function render(){
+  const rows = filtered();
+  const hearings = rows.filter(r => r.kind==='hearing' && r.hearing_date && daysFrom(r.hearing_date) >= 0 && daysFrom(r.hearing_date) <= 30);
+  const closing = rows.filter(r => r.kind==='decision' && r.lawsuit_deadline && daysFrom(r.lawsuit_deadline) >= 0 && daysFrom(r.lawsuit_deadline) <= 10);
+  const challengeable = rows.filter(r => r.kind==='decision' && r.lawsuit_deadline && daysFrom(r.lawsuit_deadline) >= 0);
+  $('#stats').innerHTML = [
+    [rows.length, 'notices in this view'],
+    [hearings.length, 'public hearings in the next 30 days'],
+    [challengeable.length, 'decisions still open to a court challenge'],
+    [closing.length, 'court windows closing within 10 days'],
+  ].map(([n,l]) => `<div class="stat"><b>${n.toLocaleString('en')}</b><span>${l}</span></div>`).join('');
+
+  const act = [...hearings, ...closing].sort((a,b) => keyDate(a).sort - keyDate(b).sort);
+  $('#actList').innerHTML = act.length ? act.map(itemHTML).join('') : '<div class="empty">Nothing urgent in this view. Try another province or clear the filters.</div>';
+
+  $('#tableSub').textContent = `${rows.length} notices, newest first.` + (rows.length > SHOW ? ` Showing the first ${SHOW}.` : '');
+  $('#tbody').innerHTML = rows.slice(0,SHOW).map(r => {
+    const k = keyDate(r);
+    return `<tr><td>${fmt(r.date)}</td><td>${esc(title(r.district))}, ${esc(title(r.province))}</td><td>${esc(r.project)}</td><td>${esc(r.type)}</td><td>${k.cls==='new' ? '—' : esc(k.top + ' ' + k.sub)}</td></tr>`;
+  }).join('');
+
+  layer.clearLayers();
+  const pts = [];
+  rows.forEach(r => {
+    if (r.lat == null) return;
+    const k = keyDate(r);
+    const C = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const color = k.cls==='hear' && k.open ? C('--amber') : k.cls==='court' && k.open ? C('--red') : C('--muted');
+    const jitter = () => (Math.random()-.5) * 0.04;
+    const m = L.circleMarker([r.lat + jitter(), r.lon + jitter()], {radius: k.open ? 6 : 4, weight: 1, color, fillColor: color, fillOpacity: k.open ? .85 : .45});
+    m.bindPopup(`<b>${esc(r.project)}</b><br>${esc(title(r.district))}, ${esc(title(r.province))}<br>${esc(r.type)} · posted ${fmt(r.date)}${k.cls!=='new' ? '<br><b>' + esc(k.top + ' ' + k.sub) + '</b>' : ''}`);
+    m.addTo(layer); pts.push([r.lat, r.lon]);
+  });
+  if (pts.length && ($('#fProv').value || $('#fDist').value)) map.fitBounds(pts, {padding:[30,30], maxZoom:10});
+
+  const q = new URLSearchParams();
+  ['fProv','fDist','fKind','fText'].forEach(id => { const v = $('#'+id).value; if (v) q.set(id.slice(1).toLowerCase(), v); });
+  history.replaceState(null, '', q.toString() ? '?' + q : location.pathname);
+}
+
+function fillDistricts(){
+  const p = $('#fProv').value;
+  const ds = [...new Set(DATA.filter(r => !p || r.province === p).map(r => r.district))].sort((a,b)=>a.localeCompare(b,'tr'));
+  $('#fDist').innerHTML = '<option value="">All districts</option>' + ds.map(x => `<option value="${esc(x)}">${esc(title(x))}</option>`).join('');
+}
+
+function ics(r){
+  const dt = r.hearing_date.replace(/-/g,'');
+  const time = (r.hearing_time || '10:00').replace(':','') + '00';
+  const body = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CED Radar//EN','BEGIN:VEVENT',
+    `UID:${r.id}@ced-radar`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,
+    `DTSTART;TZID=Europe/Istanbul:${dt}T${time}`, `DURATION:PT2H`,
+    `SUMMARY:ÇED public hearing: ${r.project.slice(0,120)}`,
+    `LOCATION:${title(r.district)}, ${title(r.province)} (venue: ask the provincial environment directorate)`,
+    `DESCRIPTION:Halkın Katılım Toplantısı. ${r.hearing_time ? '' : 'Time not published in the notice; check with the directorate.'} Source: e-ÇED portal.`,
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([body], {type:'text/calendar'}));
+  a.download = `ced-hearing-${r.hearing_date}.ics`; a.click();
+}
+
+async function caseCards(){
+  try {
+    const cases = await fetch('data/cases.json').then(r => r.json());
+    $('#cases').innerHTML = cases.map(c => `<div class="case"><h3>${esc(c.name)}</h3><div class="gap">${esc(c.gap)}</div>
+      <div class="meta">${esc(c.gap_label)}</div><ol>${c.timeline.map(t => `<li><b>${esc(t.when)}</b> ${esc(t.what)}</li>`).join('')}</ol>
+      <div class="src">Sources: ${c.sources.map((s,i) => `<a href="${esc(s)}" target="_blank" rel="noopener">[${i+1}]</a>`).join(' ')}</div></div>`).join('');
+  } catch { $('#casesSection').remove(); }
+}
+
+(async function init(){
+  const res = await fetch('data/announcements.json').then(r => r.json());
+  DATA = res.rows.map((r,i) => ({...r, id: 'n' + i}));
+  const span = DATA.length ? `${fmt(DATA[DATA.length-1].date)} – ${fmt(DATA[0].date)}` : '';
+  $('#collected').textContent = res.collected_at ? `on ${new Date(res.collected_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}: the ${res.count} most recent notices, posted ${span}` : '';
+  $('#dateline').textContent = `Data as of ${res.collected_at ? new Date(res.collected_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—'} · ${res.count} notices`;
+  const provs = [...new Set(DATA.map(r => r.province))].sort((a,b)=>a.localeCompare(b,'tr'));
+  $('#fProv').innerHTML += provs.map(x => `<option value="${esc(x)}">${esc(title(x))}</option>`).join('');
+  map = L.map('map', {scrollWheelZoom:false}).setView([39.1, 35.3], 6);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {attribution:'&copy; OpenStreetMap contributors &copy; CARTO', maxZoom:18}).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  const q = new URLSearchParams(location.search);
+  if (q.get('prov')) $('#fProv').value = q.get('prov');
+  fillDistricts();
+  if (q.get('dist')) $('#fDist').value = q.get('dist');
+  if (q.get('kind')) $('#fKind').value = q.get('kind');
+  if (q.get('text')) $('#fText').value = q.get('text');
+  $('#fProv').onchange = () => { fillDistricts(); render(); };
+  ['#fDist','#fKind'].forEach(s => $(s).onchange = render);
+  $('#fText').oninput = render;
+  $('#shareBtn').onclick = e => { e.preventDefault(); navigator.clipboard?.writeText(location.href); e.target.textContent = 'Link copied'; setTimeout(() => e.target.textContent = 'Copy link to this view', 1500); };
+  document.addEventListener('click', e => { const id = e.target.dataset?.ics; if (id) { e.preventDefault(); ics(DATA.find(r => r.id === id)); } });
+  $('#moreBtn').onclick = e => { e.preventDefault(); SHOW += 60; render(); };
+  render(); caseCards();
+})();
+</script>
+</body>
+</html>
