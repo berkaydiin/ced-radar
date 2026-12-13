@@ -83,10 +83,6 @@ To rebuild the data: open the portal, paste `scrape_browser.js` into the browser
 - Akbelen: [Medyascope](https://medyascope.tv/2023/07/26/ikizkoyluler-akbelen-ormanindaki-kiyima-engel-olmak-icin-agaclara-sarildi/), [Wikipedia](https://en.wikipedia.org/wiki/Akbelen_Forest), [Cumhuriyet](https://www.cumhuriyet.com.tr/turkiye/akbelen-in-ced-kapsam-disi-kararina-danistay-dan-ret-2425822)
 - ÇED Regulation amendment, Resmî Gazete 5 March 2026, no. 33187 ([summary](https://www.alomaliye.com/2026/03/05/ced-yonetmeligi-degisti-ced-gerekli-degildir-kaldirildi-ced-raporu-hazirlanmalidir-donemi-basladi/))
 
-## AI use
-
-<!-- Berk: write this section yourself. -->
-
 ## Team
 
 Unwatched: Mustafa Berk Aydın and Egemen Altun, Üsküdar American Academy, Istanbul.
