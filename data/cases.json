@@ -1,0 +1,51 @@
+[
+  {
+    "name": "Kaz Dağları (Kirazlı gold mine), Çanakkale",
+    "gap": "6 years",
+    "gap_label": "from ÇED approval (2013) to national headlines (2019)",
+    "timeline": [
+      {"when": "Aug 2013", "what": "ÇED Olumlu granted, according to the company. The ÇED report planned to cut 45,650 trees."},
+      {"when": "2017", "what": "Tree cutting begins on the site."},
+      {"when": "Jul–Aug 2019", "what": "Drone images show the cleared mountain. The 'Su ve Vicdan Nöbeti' vigil starts on 26 July; tens of thousands rally on 5 August. TEMA estimates 195,000 trees were cut."},
+      {"when": "Mar 2021", "what": "The forestry permit is cancelled because the licence was not renewed — not because of the ÇED."}
+    ],
+    "sources": [
+      "https://serbestiyet.com/haberler/gundem/tum-yonleriyle-tartismali-maden-projesi-3769/",
+      "https://en.wikipedia.org/wiki/Kirazli_gold_mine",
+      "https://www.diken.com.tr/350-bin-agac-kesilmisti-kaz-daglarinda-altin-arayan-sirketin-izni-iptal-edilmis/"
+    ]
+  },
+  {
+    "name": "Cerattepe copper mine, Artvin",
+    "gap": "8 months",
+    "gap_label": "from the second ÇED approval (Jun 2015) to national headlines (Feb 2016)",
+    "timeline": [
+      {"when": "2013", "what": "First ÇED Olumlu. Local residents sue."},
+      {"when": "Dec 2014", "what": "Rize Administrative Court annuls the ÇED."},
+      {"when": "2 Jun 2015", "what": "A new ÇED Olumlu is issued. 751 plaintiffs go back to court; a 245-day vigil starts."},
+      {"when": "16 Feb 2016", "what": "Machines enter the site under police protection. Only now does the story lead the national news."},
+      {"when": "2016–2017", "what": "Courts uphold the new ÇED. In 2018 a 240-hectare operating permit is annulled — the ÇED had covered 22 hectares."}
+    ],
+    "sources": [
+      "https://www.hurriyet.com.tr/gundem/turkiyenin-en-buyuk-cevre-davasinda-son-karar-40511344",
+      "https://bianet.org/haber/danistay-cerrattepe-de-madenin-onunu-acti-188068",
+      "https://www.birgun.net/haber/cerattepe-de-240-hektarlik-isletme-izni-karari-iptal-edildi-238360"
+    ]
+  },
+  {
+    "name": "Akbelen forest (İkizköy lignite mine), Muğla",
+    "gap": "2.5 years",
+    "gap_label": "from the forest permit (Nov 2020) to national headlines (Jul 2023)",
+    "timeline": [
+      {"when": "28 Nov 2020", "what": "Forest permit granted to the mining company. The expansion is declared 'outside ÇED scope', so no full ÇED report is written."},
+      {"when": "17 Jul 2021", "what": "First cutting attempt; İkizköy villagers start a vigil that lasts for years."},
+      {"when": "24–31 Jul 2023", "what": "The forest is cleared under police protection; 40 people are detained. National headlines."},
+      {"when": "Aug 2025", "what": "Danıştay overturns the lower court ruling on the 'outside ÇED scope' decision and orders an expert site visit — after the trees are gone."}
+    ],
+    "sources": [
+      "https://medyascope.tv/2023/07/26/ikizkoyluler-akbelen-ormanindaki-kiyima-engel-olmak-icin-agaclara-sarildi/",
+      "https://en.wikipedia.org/wiki/Akbelen_Forest",
+      "https://www.cumhuriyet.com.tr/turkiye/akbelen-in-ced-kapsam-disi-kararina-danistay-dan-ret-2425822"
+    ]
+  }
+]
